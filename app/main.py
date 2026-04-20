@@ -1,11 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.database import engine, Base
 from app.routers import (
     auth, profile, matches,
     interests, chat, notifications,
-    settings, premium,calls,social
+    settings, premium, calls, social
 )
 import app.models.user
 import app.models.profile
@@ -17,6 +17,7 @@ import app.models.otp
 import app.models.profile_view
 import app.models.premium
 import os
+import subprocess
 import app.models.call_log
 import app.models.social
 
@@ -65,3 +66,9 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "healthy"}
+
+# ✅ GitHub Auto-Deploy Webhook
+@app.post("/webhook")
+async def webhook(request: Request):
+    subprocess.Popen(['/bin/bash', '/var/www/robina_fastapi/deploy.sh'])
+    return {"status": "ok"}
